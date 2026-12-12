@@ -26,6 +26,15 @@ prints:
 python -m http.server 8000
 ```
 
+## Tests
+
+```
+node tests/model-tests.cjs
+```
+
+Checks dealing (13 distinct cards from one deck), HCP counts and breakdowns for hands
+built by hand, and the Check step. Needs only Node; `app.js` is unchanged.
+
 ## Deploying (GitHub Pages)
 
 The repo is ready to deploy as-is: the files live at the root and a `.nojekyll`
