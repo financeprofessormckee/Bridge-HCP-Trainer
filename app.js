@@ -100,6 +100,23 @@ function distributionText(bySuit, hcp) {
   return `Distribution: ${parts.join(" + ")} = ${dist} — total ${hcp} + ${dist} = ${hcp + dist}`;
 }
 
+/* ---- Opening decision ---------------------------------------------------- */
+
+// Open with 12+ HCP, or with fewer when the Rule of 20 holds:
+// HCP + the lengths of the two longest suits >= 20.
+function openingAdvice(bySuit, hcp) {
+  const [a, b] = bySuit.map((g) => g.cards.length).sort((x, y) => y - x);
+  if (hcp >= 12) {
+    return { open: true, reason: `${hcp} HCP: open with 12 or more.` };
+  }
+  const sum = hcp + a + b;
+  const open = sum >= 20;
+  return {
+    open,
+    reason: `${hcp} HCP + ${a} + ${b} cards in the two longest suits = ${sum}; the Rule of 20 says ${open ? "open" : "pass"}.`,
+  };
+}
+
 /* ---- Rendering ----------------------------------------------------------- */
 
 const handEl = document.getElementById("hand");
@@ -190,9 +207,14 @@ const nextBtn = document.getElementById("next-btn");
 const resultEl = document.getElementById("result");
 const breakdownEl = document.getElementById("breakdown");
 const distributionEl = document.getElementById("distribution");
+const openingEl = document.getElementById("opening");
+const openYesBtn = document.getElementById("open-yes");
+const openNoBtn = document.getElementById("open-no");
+const openingResultEl = document.getElementById("opening-result");
 
 let current = null; // { bySuit, hcp, dist }
 let answered = false;
+let openingAnswered = false;
 
 function newHand() {
   current = dealHand();
@@ -202,6 +224,12 @@ function newHand() {
   resultEl.className = "result";
   breakdownEl.textContent = "";
   distributionEl.textContent = "";
+  openingAnswered = false;
+  openingEl.hidden = true;
+  openingResultEl.textContent = "";
+  openingResultEl.className = "opening-result";
+  openYesBtn.disabled = false;
+  openNoBtn.disabled = false;
   guessInput.value = "";
   guessInput.disabled = false;
   checkBtn.hidden = false;
@@ -253,6 +281,7 @@ function checkGuess() {
   distributionEl.textContent = distributionText(current.bySuit, current.hcp);
   renderHand(current.bySuit, { showHonors: true });
   renderStats();
+  openingEl.hidden = false;
 
   guessInput.disabled = true;
   checkBtn.hidden = true;
@@ -317,6 +346,24 @@ function endRound() {
   nextBtn.focus();
 }
 
+// The "would you open this hand?" follow-up. It is practice only and does not
+// change the HCP streak or accuracy.
+function answerOpening(saidOpen) {
+  if (!answered || openingAnswered || current === null) return;
+  openingAnswered = true;
+  const advice = openingAdvice(current.bySuit, current.hcp);
+  if (saidOpen === advice.open) {
+    openingResultEl.textContent = `✓ Right — ${advice.reason}`;
+    openingResultEl.className = "opening-result good";
+  } else {
+    openingResultEl.textContent = `✗ ${advice.open ? "This one opens" : "This one passes"} — ${advice.reason}`;
+    openingResultEl.className = "opening-result bad";
+  }
+  openYesBtn.disabled = true;
+  openNoBtn.disabled = true;
+  nextBtn.focus();
+}
+
 /* ---- Events -------------------------------------------------------------- */
 
 form.addEventListener("submit", (e) => {
@@ -331,6 +378,8 @@ form.addEventListener("submit", (e) => {
 
 nextBtn.addEventListener("click", newHand);
 roundBtn.addEventListener("click", startRound);
+openYesBtn.addEventListener("click", () => answerOpening(true));
+openNoBtn.addEventListener("click", () => answerOpening(false));
 
 // "N" deals a new hand once the current one is answered.
 document.addEventListener("keydown", (e) => {

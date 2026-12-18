@@ -252,6 +252,52 @@ submit();
 equal([$('result').textContent, $('stat-hands').textContent], ['Time! No hands answered in 60 seconds.', 6], 'A late answer ends the round and is not counted');
 equal(page.cleared, [1, 2], 'The late answer stops the second round too');
 
+/* ---------- Would you open this hand? ---------- */
+// Each verdict is worked out by hand: open with 12+ HCP, otherwise HCP + two longest suits >= 20.
+const openings = [
+  { text: 'S:AK5 H:QJ2 D:T987 C:A43', open: true, reason: '14 HCP: open with 12 or more.' },
+  { text: 'S:AQ5 H:KJ7 D:Q432 C:432', open: true, reason: '12 HCP: open with 12 or more.' }, // 4-3-3-3: 12 + 4 + 3 = 19, still opens
+  { text: 'S:AQ954 H:KJ876 D:32 C:4', open: true, // 4 + 2 + 3 + 1 = 10
+    reason: '10 HCP + 5 + 5 cards in the two longest suits = 20; the Rule of 20 says open.' },
+  { text: 'S:AQ5 H:KJ7 D:J432 C:432', open: false, // 4 + 2 + 3 + 1 + 1 = 11
+    reason: '11 HCP + 4 + 3 cards in the two longest suits = 18; the Rule of 20 says pass.' },
+  { text: 'S:T98 H:T987 D:T98 C:765', open: false,
+    reason: '0 HCP + 4 + 3 cards in the two longest suits = 7; the Rule of 20 says pass.' }
+];
+for (const o of openings) {
+  const { hand } = dealChosen(o.text);
+  equal(app.openingAdvice(hand.bySuit, hand.hcp), { open: o.open, reason: o.reason }, 'Opening advice for ' + o.text);
+}
+const click = id => $(id).handlers.click();
+const statsNow = () => [$('stat-streak').textContent, $('stat-best').textContent, $('stat-accuracy').textContent, $('stat-hands').textContent];
+showChosen('S:AQ954 H:KJ876 D:32 C:4');
+ok($('opening').hidden, 'The opening question is hidden before the HCP answer');
+click('open-yes');
+equal($('opening-result').textContent, '', 'Answering the opening question early does nothing');
+$('guess').value = '10';
+submit();
+ok(!$('opening').hidden && !$('open-yes').disabled && !$('open-no').disabled, 'The opening question appears after the HCP answer');
+const before = statsNow();
+click('open-no');
+equal([$('opening-result').textContent, $('opening-result').className],
+  ['✗ This one opens — 10 HCP + 5 + 5 cards in the two longest suits = 20; the Rule of 20 says open.', 'opening-result bad'],
+  'Passing a Rule of 20 hand is marked wrong, with the reason');
+ok($('open-yes').disabled && $('open-no').disabled && page.focused === $('next-btn'), 'The opening choices lock and focus returns to Next hand');
+click('open-yes');
+ok($('opening-result').className === 'opening-result bad', 'A second opening answer is ignored');
+equal(statsNow(), before, 'The opening answer does not change the HCP stats');
+submit(); // Enter deals the next hand
+ok($('opening').hidden && $('opening-result').textContent === '' && !$('open-yes').disabled, 'A new hand hides and resets the opening question');
+showChosen('S:AQ5 H:KJ7 D:J432 C:432');
+$('guess').value = '11';
+submit();
+click('open-no');
+equal([$('opening-result').textContent, $('opening-result').className],
+  ['✓ Right — 11 HCP + 4 + 3 cards in the two longest suits = 18; the Rule of 20 says pass.', 'opening-result good'],
+  'Passing an 11-count with 4-3-3-3 shape is marked right');
+page.keydown({ key: 'n' });
+ok($('opening').hidden && !$('guess').disabled, 'N after the opening answer deals a new hand');
+
 equal(load({ 'bridgeHcp.bestStreak': '7' }) && page.ids['stat-best'].textContent, 7, 'A saved best streak is shown on load');
 equal(load({ 'bridgeHcp.bestStreak': 'junk' }) && page.ids['stat-best'].textContent, 0, 'An unreadable saved best counts as 0');
 

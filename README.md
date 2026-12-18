@@ -14,6 +14,11 @@ You are only asked for the HCP count.
 ## How to use it
 
 - Type your HCP count and press **Enter** (or click **Check**).
+- After the check, answer **Would you open this hand?** with **Yes, open** or
+  **No, pass**. The trainer opens with 12 or more HCP, or with fewer when the
+  Rule of 20 holds (HCP plus the lengths of the two longest suits is 20 or more),
+  and explains its answer. This follow-up is practice only and doesn't change your
+  streak or accuracy.
 - Press **Enter** again (or **Next hand** / the **N** key) to deal a fresh hand.
 - **Timed round (60s)** starts a one-minute round: count as many hands as you can
   before the clock runs out, then see how many you got right. Hands in a round
@@ -40,8 +45,8 @@ node tests/model-tests.cjs
 ```
 
 Checks dealing (13 distinct cards from one deck), HCP counts and breakdowns for hands
-built by hand, distribution points and totals, the Check step, and the timed round's clock
-and scoring. Needs only Node.
+built by hand, distribution points and totals, the Check step, the timed round's clock
+and scoring, and the "would you open this hand?" follow-up. Needs only Node.
 
 ## Deploying (GitHub Pages)
 
@@ -49,7 +54,3 @@ The repo is ready to deploy as-is: the files live at the root and a `.nojekyll`
 marker tells Pages to serve them without Jekyll processing. In the repo's
 **Settings → Pages**, set the source to the `main` branch (root) and the site
 publishes at the URL above.
-
-## Possible future additions (not built yet)
-
-- A "would you open this hand?" yes/no follow-up.

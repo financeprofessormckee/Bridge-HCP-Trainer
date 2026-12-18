@@ -215,6 +215,30 @@ button.secondary {
   opacity: 0.85;
 }
 
+/* ---- Opening follow-up ---- */
+.opening { margin-top: 14px; }
+.opening[hidden] { display: none; }
+.opening-question {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.opening-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.opening-choices button:disabled { opacity: 0.55; cursor: default; filter: none; transform: none; }
+.opening-result {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.opening-result.good { color: #b6f7c9; }
+.opening-result.bad { color: #ffc1b8; }
+
 /* ---- Stats ---- */
 .stats {
   display: flex;

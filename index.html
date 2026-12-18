@@ -42,6 +42,16 @@
       <p id="result" class="result" role="status" aria-live="polite"></p>
       <p id="breakdown" class="breakdown" aria-live="polite"></p>
       <p id="distribution" class="breakdown distribution" aria-live="polite"></p>
+
+
+      <div id="opening" class="opening" role="group" aria-labelledby="opening-question" hidden>
+        <p id="opening-question" class="opening-question">Would you open this hand?</p>
+        <div class="opening-choices">
+          <button type="button" id="open-yes">Yes, open</button>
+          <button type="button" id="open-no" class="secondary">No, pass</button>
+        </div>
+        <p id="opening-result" class="opening-result" role="status" aria-live="polite"></p>
+      </div>
     </section>
 
     <footer class="stats" id="stats">
@@ -51,7 +61,7 @@
       <span class="stat"><strong id="stat-hands">0</strong><span>hands</span></span>
     </footer>
 
-    <p class="hint">Press <kbd>Enter</kbd> to check, then <kbd>Enter</kbd> again for a new hand.</p>
+    <p class="hint">Press <kbd>Enter</kbd> to check, then <kbd>Enter</kbd> again for a new hand. Answer the opening question first if you like.</p>
   </main>
 
   <script src="app.js"></script>
