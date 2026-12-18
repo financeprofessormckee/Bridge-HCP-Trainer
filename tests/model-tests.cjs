@@ -26,14 +26,17 @@ function element(tag) {
 }
 let page;
 function load(stored) {
-  page = { ids: {}, keydown: null, focused: null, store: Object.assign({}, stored) };
+  page = { ids: {}, keydown: null, focused: null, store: Object.assign({}, stored), timers: [], cleared: [] };
   const document = {
     getElementById: id => page.ids[id] || (page.ids[id] = element('#' + id)),
     createElement: tag => element(tag),
     addEventListener: (type, fn) => { if (type === 'keydown') page.keydown = fn; }
   };
   const localStorage = { getItem: k => (k in page.store ? page.store[k] : null), setItem: (k, v) => { page.store[k] = String(v); } };
-  const context = vm.createContext({ document, localStorage });
+  // Intervals are recorded, not run: tests call the tick themselves after moving the clock.
+  const setInterval = (fn, ms) => { page.timers.push({ fn, ms }); return page.timers.length; };
+  const clearInterval = id => { page.cleared.push(id); };
+  const context = vm.createContext({ document, localStorage, setInterval, clearInterval });
   vm.runInContext(source, context, { filename: 'app.js' });
   return context;
 }
@@ -198,6 +201,56 @@ $('guess').value = '10';
 submit();
 equal($('result').textContent, '✓ Correct — 10 points', 'The answer is still the HCP count, without distribution');
 equal($('distribution').textContent, 'Distribution: ♠ void (3) + ♥ doubleton (1) = 4 — total 10 + 4 = 14', 'A void and a doubleton are shown with the total after answering');
+
+/* ---------- The timed round ---------- */
+equal([0, 500, 1000, 1500, 59001, 59999, 60000, 75000].map(ms => app.secondsLeft(0, ms)), [60, 60, 59, 59, 1, 1, 0, 0], 'The clock shows whole seconds left, rounded up, and stops at 0');
+equal([60, 59, 30, 7, 0].map(s => app.clockText(s)), ['1:00', '0:59', '0:30', '0:07', '0:00'], 'Clock text is m:ss');
+equal(app.roundSummary({ hands: 9, correct: 7 }), 'Time! 7 of 9 correct in 60 seconds.', 'Round summary');
+equal(app.roundSummary({ hands: 0, correct: 0 }), 'Time! No hands answered in 60 seconds.', 'Summary of a round with no answers');
+const appDate = vm.runInContext('Date', app);
+let clock = 1000000;
+appDate.now = () => clock;
+const tick = () => page.timers[page.timers.length - 1].fn();
+$('round-btn').handlers.click();
+equal(page.timers.length, 1, 'Starting a round sets one interval');
+ok($('round-btn').hidden && !$('timer').hidden && $('timer').textContent === '1:00', 'The round shows a 1:00 clock in place of its button');
+ok(!$('guess').disabled && $('result').textContent === '' && page.focused === $('guess'), 'The round starts on a fresh hand, ready to type');
+$('round-btn').handlers.click();
+equal(page.timers.length, 1, 'Starting again while a round runs does nothing');
+showChosen('S:AK5 H:QJ2 D:T987 C:A43');
+$('guess').value = '14';
+submit();
+equal($('result').textContent, '✓ Correct — 14 points', 'Answers in a round are checked as usual');
+submit();
+showChosen('S:T98 H:T987 D:T98 C:765');
+$('guess').value = '3';
+submit();
+clock += 30000;
+tick();
+equal($('timer').textContent, '0:30', 'Halfway through, the clock shows 0:30');
+submit();
+showChosen('S:JT9 H:J32 D:J54 C:J876'); // left unanswered at the buzzer
+clock += 30000;
+tick();
+equal($('result').textContent, 'Time! 1 of 2 correct in 60 seconds.', 'At 0:00 the round ends with its score; the unanswered hand is not counted');
+equal(page.cleared, [1], 'The round stops its interval');
+ok(!$('round-btn').hidden && $('timer').hidden, 'The round button comes back and the clock is hidden');
+ok($('guess').disabled && $('check-btn').hidden && !$('next-btn').hidden && page.focused === $('next-btn'), 'After the round, Next hand takes focus');
+equal($('stat-hands').textContent, 5, 'Round hands count in the stats strip (3 before + 2 in the round)');
+submit();
+ok(!$('guess').disabled && $('result').textContent === '', 'Enter after the round goes back to practice');
+$('guess').value = '4';
+submit();
+equal($('stat-hands').textContent, 6, 'Practice after the round still counts hands');
+submit();
+// An answer sent after time ran out but before the next tick is not counted.
+$('round-btn').handlers.click();
+showChosen('S:JT9 H:J32 D:J54 C:J876');
+clock += 60000;
+$('guess').value = '4';
+submit();
+equal([$('result').textContent, $('stat-hands').textContent], ['Time! No hands answered in 60 seconds.', 6], 'A late answer ends the round and is not counted');
+equal(page.cleared, [1, 2], 'The late answer stops the second round too');
 
 equal(load({ 'bridgeHcp.bestStreak': '7' }) && page.ids['stat-best'].textContent, 7, 'A saved best streak is shown on load');
 equal(load({ 'bridgeHcp.bestStreak': 'junk' }) && page.ids['stat-best'].textContent, 0, 'An unreadable saved best counts as 0');

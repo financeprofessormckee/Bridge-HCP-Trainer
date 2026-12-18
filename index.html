@@ -34,6 +34,11 @@
         <button type="button" id="next-btn" class="secondary" hidden>Next hand</button>
       </form>
 
+      <div class="round-bar">
+        <button type="button" id="round-btn" class="secondary">Timed round (60s)</button>
+        <span id="timer" class="timer" role="timer" aria-label="Time left in the round" hidden>1:00</span>
+      </div>
+
       <p id="result" class="result" role="status" aria-live="polite"></p>
       <p id="breakdown" class="breakdown" aria-live="polite"></p>
       <p id="distribution" class="breakdown distribution" aria-live="polite"></p>

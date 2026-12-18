@@ -178,6 +178,21 @@ button.secondary {
   color: var(--ink-black);
 }
 
+.round-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.timer {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
 .result {
   min-height: 1.5em;
   margin: 16px 0 4px;

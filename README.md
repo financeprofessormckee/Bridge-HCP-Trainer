@@ -15,6 +15,9 @@ You are only asked for the HCP count.
 
 - Type your HCP count and press **Enter** (or click **Check**).
 - Press **Enter** again (or **Next hand** / the **N** key) to deal a fresh hand.
+- **Timed round (60s)** starts a one-minute round: count as many hands as you can
+  before the clock runs out, then see how many you got right. Hands in a round
+  count toward the stats strip too; a hand left unanswered at the buzzer doesn't.
 - The strip at the bottom tracks your current streak, best streak (saved in your
   browser), accuracy, and hands played.
 
@@ -37,7 +40,8 @@ node tests/model-tests.cjs
 ```
 
 Checks dealing (13 distinct cards from one deck), HCP counts and breakdowns for hands
-built by hand, distribution points and totals, and the Check step. Needs only Node.
+built by hand, distribution points and totals, the Check step, and the timed round's clock
+and scoring. Needs only Node.
 
 ## Deploying (GitHub Pages)
 
@@ -49,4 +53,3 @@ publishes at the URL above.
 ## Possible future additions (not built yet)
 
 - A "would you open this hand?" yes/no follow-up.
-- A timed speed round.
