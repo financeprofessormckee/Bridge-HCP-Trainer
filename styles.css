@@ -52,7 +52,7 @@ body {
 
 .subtitle {
   margin: 6px 0 0;
-  opacity: 0.85;
+  opacity: 0.95;
   font-style: italic;
 }
 
@@ -113,7 +113,7 @@ body {
   border: none;
   box-shadow: none;
   color: var(--text-on-felt);
-  opacity: 0.6;
+  opacity: 0.8;
   font-weight: 400;
   font-style: italic;
   padding: 4px 0;
@@ -140,7 +140,7 @@ body {
 #guess-form label {
   width: 100%;
   font-size: 0.95rem;
-  opacity: 0.85;
+  opacity: 0.95;
   margin-bottom: 2px;
 }
 
@@ -262,7 +262,7 @@ button.secondary {
 .hint {
   margin: 0;
   font-size: 0.85rem;
-  opacity: 0.7;
+  opacity: 0.95;
   text-align: center;
 }
 kbd {
