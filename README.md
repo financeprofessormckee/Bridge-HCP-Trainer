@@ -19,7 +19,8 @@ You are only asked for the HCP count.
   Rule of 20 holds (HCP plus the lengths of the two longest suits is 20 or more),
   and explains its answer. This follow-up is practice only and doesn't change your
   streak or accuracy.
-- Press **Enter** again (or **Next hand** / the **N** key) to deal a fresh hand.
+- Press **Enter** again (or click **Next hand**, or press **N** while it is focused)
+  to deal a fresh hand.
 - **Timed round (60s)** starts a one-minute round: count as many hands as you can
   before the clock runs out, then see how many you got right. Hands in a round
   count toward the stats strip too; a hand left unanswered at the buzzer doesn't.

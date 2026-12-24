@@ -381,8 +381,9 @@ roundBtn.addEventListener("click", startRound);
 openYesBtn.addEventListener("click", () => answerOpening(true));
 openNoBtn.addEventListener("click", () => answerOpening(false));
 
-// "N" deals a new hand once the current one is answered.
-document.addEventListener("keydown", (e) => {
+// "N" deals a new hand while Next hand has focus, which it gets after each answer.
+nextBtn.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (answered && (e.key === "n" || e.key === "N")) {
     newHand();
   }
