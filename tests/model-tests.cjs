@@ -191,10 +191,14 @@ submit();
 equal($('result').textContent, '✗ You said 3 — it was 0', 'A wrong count shows the guess and the true count');
 equal($('breakdown').textContent, 'No honor cards — a flat 0.', 'A Yarborough breakdown');
 equal([$('stat-streak').textContent, $('stat-best').textContent, $('stat-accuracy').textContent, $('stat-hands').textContent], [0, 1, '50%', 2], 'A miss resets the streak and keeps the best');
-page.keydown({ key: 'n' });
+ok(page.keydown === null, 'No single-key shortcut listens to the whole page');
+const answeredHand = vm.runInContext('current', app);
+['ctrlKey', 'altKey', 'metaKey'].forEach(mod => $('next-btn').handlers.keydown({ key: 'n', [mod]: true }));
+ok(vm.runInContext('current', app) === answeredHand, 'N with Ctrl, Alt or Meta held is left to the browser');
+$('next-btn').handlers.keydown({ key: 'n' });
 ok(!$('guess').disabled && $('result').textContent === '' && $('check-btn').hidden === false, 'N deals a new hand once answered');
 const pending = vm.runInContext('current', app);
-page.keydown({ key: 'N' });
+$('next-btn').handlers.keydown({ key: 'N' });
 ok(vm.runInContext('current', app) === pending, 'N does nothing while a hand is unanswered');
 showChosen('H:J3 D:2QA6534 C:9TK8');
 $('guess').value = '10';
@@ -295,7 +299,7 @@ click('open-no');
 equal([$('opening-result').textContent, $('opening-result').className],
   ['✓ Right — 11 HCP + 4 + 3 cards in the two longest suits = 18; the Rule of 20 says pass.', 'opening-result good'],
   'Passing an 11-count with 4-3-3-3 shape is marked right');
-page.keydown({ key: 'n' });
+$('next-btn').handlers.keydown({ key: 'n' });
 ok($('opening').hidden && !$('guess').disabled, 'N after the opening answer deals a new hand');
 
 equal(load({ 'bridgeHcp.bestStreak': '7' }) && page.ids['stat-best'].textContent, 7, 'A saved best streak is shown on load');
