@@ -170,9 +170,14 @@ const stats = {
   correct: 0,
 };
 
+// 0 when nothing is saved yet, or when the browser blocks storage.
 function readBest() {
-  const raw = Number(localStorage.getItem(BEST_KEY));
-  return Number.isFinite(raw) && raw > 0 ? raw : 0;
+  try {
+    const raw = Number(localStorage.getItem(BEST_KEY));
+    return Number.isFinite(raw) && raw > 0 ? raw : 0;
+  } catch (_) {
+    return 0;
+  }
 }
 
 function saveBest() {
@@ -181,6 +186,11 @@ function saveBest() {
   } catch (_) {
     /* localStorage may be unavailable (private mode / file://); ignore. */
   }
+}
+
+// Every open tab shares the saved best, so another tab may have raised it since this page loaded.
+function refreshBest() {
+  stats.best = Math.max(stats.best, readBest());
 }
 
 const els = {
@@ -265,6 +275,7 @@ function checkGuess() {
   if (correct) {
     stats.correct += 1;
     stats.streak += 1;
+    refreshBest();
     if (stats.streak > stats.best) {
       stats.best = stats.streak;
       saveBest();
@@ -391,6 +402,14 @@ nextBtn.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
   if (answered && (e.key === "n" || e.key === "N")) {
     newHand();
+  }
+});
+
+// When another tab saves a new best streak, show it here too.
+window.addEventListener("storage", (e) => {
+  if (e.key === BEST_KEY) {
+    refreshBest();
+    renderStats();
   }
 });
 
