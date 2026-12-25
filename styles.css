@@ -193,6 +193,13 @@ button.secondary {
   font-variant-numeric: tabular-nums;
 }
 
+.round-result {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.round-result:not(:empty) { margin-top: 12px; }
+
 .result {
   min-height: 1.5em;
   margin: 16px 0 4px;

@@ -295,6 +295,7 @@ const ROUND_SECONDS = 60;
 
 const roundBtn = document.getElementById("round-btn");
 const timerEl = document.getElementById("timer");
+const roundResultEl = document.getElementById("round-result");
 
 let round = null; // { startedAt, hands, correct, timerId } while a timed round runs
 
@@ -318,6 +319,7 @@ function startRound() {
   if (round !== null) return;
   round = { startedAt: Date.now(), hands: 0, correct: 0, timerId: null };
   roundBtn.hidden = true;
+  roundResultEl.textContent = "";
   timerEl.hidden = false;
   round.timerId = setInterval(tickRound, 250);
   tickRound();
@@ -333,13 +335,16 @@ function tickRound() {
 
 function endRound() {
   clearInterval(round.timerId);
-  resultEl.textContent = roundSummary(round);
-  resultEl.className = "result";
+  // The score has its own line: the player's next key press may deal a hand, which clears resultEl.
+  roundResultEl.textContent = roundSummary(round);
   round = null;
   timerEl.hidden = true;
   roundBtn.hidden = false;
+  // A hand already answered keeps its result, and focus stays where the player put it.
+  if (answered) return;
   // A hand still waiting for an answer is left uncounted; Enter, N or Next hand goes back to practice.
   answered = true;
+  resultEl.textContent = "";
   guessInput.disabled = true;
   checkBtn.hidden = true;
   nextBtn.hidden = false;
