@@ -21,8 +21,9 @@ You are only asked for the HCP count.
   streak or accuracy.
 - Press **Enter** again (or **Next hand** / the **N** key) to deal a fresh hand.
 - **Timed round (60s)** starts a one-minute round: count as many hands as you can
-  before the clock runs out, then see how many you got right. Hands in a round
-  count toward the stats strip too; a hand left unanswered at the buzzer doesn't.
+  before the clock runs out, then see how many you got right. The score stays up
+  until you start another round. Hands in a round count toward the stats strip
+  too; a hand left unanswered at the buzzer doesn't.
 - The strip at the bottom tracks your current streak, best streak (saved in your
   browser), accuracy, and hands played.
 

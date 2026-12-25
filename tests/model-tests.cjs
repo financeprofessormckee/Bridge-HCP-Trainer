@@ -211,6 +211,8 @@ const appDate = vm.runInContext('Date', app);
 let clock = 1000000;
 appDate.now = () => clock;
 const tick = () => page.timers[page.timers.length - 1].fn();
+// Every line on the page showing a round's score: one while it is up, none once it is gone.
+const score = () => Object.values(page.ids).filter(el => !el.hidden && /^Time!/.test(el.textContent)).map(el => el.textContent);
 $('round-btn').handlers.click();
 equal(page.timers.length, 1, 'Starting a round sets one interval');
 ok($('round-btn').hidden && !$('timer').hidden && $('timer').textContent === '1:00', 'The round shows a 1:00 clock in place of its button');
@@ -232,7 +234,7 @@ submit();
 showChosen('S:JT9 H:J32 D:J54 C:J876'); // left unanswered at the buzzer
 clock += 30000;
 tick();
-equal($('result').textContent, 'Time! 1 of 2 correct in 60 seconds.', 'At 0:00 the round ends with its score; the unanswered hand is not counted');
+equal(score(), ['Time! 1 of 2 correct in 60 seconds.'], 'At 0:00 the round ends with its score; the unanswered hand is not counted');
 equal(page.cleared, [1], 'The round stops its interval');
 ok(!$('round-btn').hidden && $('timer').hidden, 'The round button comes back and the clock is hidden');
 ok($('guess').disabled && $('check-btn').hidden && !$('next-btn').hidden && page.focused === $('next-btn'), 'After the round, Next hand takes focus');
@@ -249,8 +251,46 @@ showChosen('S:JT9 H:J32 D:J54 C:J876');
 clock += 60000;
 $('guess').value = '4';
 submit();
-equal([$('result').textContent, $('stat-hands').textContent], ['Time! No hands answered in 60 seconds.', 6], 'A late answer ends the round and is not counted');
+equal([score(), $('stat-hands').textContent], [['Time! No hands answered in 60 seconds.'], 6], 'A late answer ends the round and is not counted');
 equal(page.cleared, [1, 2], 'The late answer stops the second round too');
+
+/* ---------- Key presses as a round ends ---------- */
+// Enter goes to whatever has focus, as in a browser: a button is clicked, the answer box submits its form.
+const pressEnter = () => (page.focused === $('guess') ? submit() : page.focused.handlers.click());
+const answer = text => { $('guess').value = text; pressEnter(); };
+const runOut = () => { clock += 60000; tick(); };
+pressEnter();
+equal([$('guess').disabled, score()], [false, ['Time! No hands answered in 60 seconds.']], 'Enter after a late answer deals a practice hand and leaves the score up');
+$('round-btn').handlers.click();
+equal(score(), [], 'Starting another round clears the last score');
+showChosen('S:AK5 H:QJ2 D:T987 C:A43');
+answer('14');
+pressEnter();
+$('guess').value = '1'; // partway through typing a count
+runOut();
+pressEnter(); // meant to check that count, but Next hand has focus now
+equal([$('guess').disabled, score()], [false, ['Time! 1 of 1 correct in 60 seconds.']], 'Enter just after 0:00 deals a practice hand and leaves the score up');
+pressEnter();
+equal([$('result').textContent, score()], ['Enter a number first.', ['Time! 1 of 1 correct in 60 seconds.']], 'A second Enter, on the empty box, asks for a number and still leaves the score up');
+showChosen('S:JT9 H:J32 D:J54 C:J876');
+answer('4');
+equal([$('result').textContent, score()], ['✓ Correct — 4 points', ['Time! 1 of 1 correct in 60 seconds.']], 'The score stays up through practice hands');
+$('round-btn').handlers.click();
+showChosen('S:AQ954 H:KJ876 D:32 C:4');
+answer('9');
+$('open-yes').focus(); // on the opening question when time runs out
+runOut();
+equal([$('result').textContent, score()], ['✗ You said 9 — it was 10', ['Time! 0 of 1 correct in 60 seconds.']], 'A hand answered before 0:00 keeps its result when the score appears');
+ok(!$('round-btn').hidden && $('timer').hidden && page.cleared.length === page.timers.length, 'That round is over too: its clock stops and the round button comes back');
+pressEnter();
+equal([$('opening-result').className, $('guess').disabled], ['opening-result good', true], 'With focus on the opening question at 0:00, Enter still answers it instead of dealing a new hand');
+$('round-btn').handlers.click();
+pressEnter();
+runOut();
+equal([$('result').textContent, score()], ['', ['Time! No hands answered in 60 seconds.']], '"Enter a number first." is cleared when the round ends on that hand');
+// The stand-in page makes up any element app.js asks for, so check that the real page has them all.
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+equal(Object.keys(page.ids).filter(id => !html.includes(`id="${id}"`)), [], 'index.html has every element app.js looks up');
 
 /* ---------- Would you open this hand? ---------- */
 // Each verdict is worked out by hand: open with 12+ HCP, otherwise HCP + two longest suits >= 20.
