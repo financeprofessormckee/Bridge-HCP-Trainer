@@ -25,18 +25,24 @@ function element(tag) {
   return el;
 }
 let page;
-function load(stored) {
-  page = { ids: {}, keydown: null, focused: null, store: Object.assign({}, stored), timers: [], cleared: [] };
+// `store` is what the browser has saved. Pages loaded with the same object are tabs in one browser;
+// null stands for a browser that blocks storage.
+function load(store = {}) {
+  page = { ids: {}, keydown: null, storage: null, focused: null, store, timers: [], cleared: [] };
   const document = {
     getElementById: id => page.ids[id] || (page.ids[id] = element('#' + id)),
     createElement: tag => element(tag),
     addEventListener: (type, fn) => { if (type === 'keydown') page.keydown = fn; }
   };
+  // Storage events are recorded, not sent: tests pass them on themselves.
+  const window = { addEventListener: (type, fn) => { if (type === 'storage') page.storage = fn; } };
   const localStorage = { getItem: k => (k in page.store ? page.store[k] : null), setItem: (k, v) => { page.store[k] = String(v); } };
   // Intervals are recorded, not run: tests call the tick themselves after moving the clock.
   const setInterval = (fn, ms) => { page.timers.push({ fn, ms }); return page.timers.length; };
   const clearInterval = id => { page.cleared.push(id); };
-  const context = vm.createContext({ document, localStorage, setInterval, clearInterval });
+  const context = vm.createContext({ document, window, localStorage, setInterval, clearInterval });
+  // When storage is blocked, a browser throws as soon as a script mentions localStorage, before any call on it.
+  if (store === null) vm.runInContext("Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('SecurityError'); } })", context);
   vm.runInContext(source, context, { filename: 'app.js' });
   return context;
 }
@@ -344,5 +350,37 @@ ok($('opening').hidden && !$('guess').disabled, 'N after the opening answer deal
 
 equal(load({ 'bridgeHcp.bestStreak': '7' }) && page.ids['stat-best'].textContent, 7, 'A saved best streak is shown on load');
 equal(load({ 'bridgeHcp.bestStreak': 'junk' }) && page.ids['stat-best'].textContent, 0, 'An unreadable saved best counts as 0');
+
+/* ---------- The best streak in two tabs, and without storage ---------- */
+const openTab = store => { const app = load(store); return { app, page }; };
+const best = tab => tab.page.ids['stat-best'].textContent;
+// Go to a tab and answer some hands, every count off by `miss`, dealing the next hand after each.
+function play(tab, hands, miss = 0) {
+  page = tab.page;
+  for (let i = 0; i < hands; i++) {
+    $('guess').value = String(vm.runInContext('current.hcp', tab.app) + miss);
+    submit();
+    submit();
+  }
+}
+const saved = {}, first = openTab(saved), second = openTab(saved); // both open before anything is saved
+play(first, 5);
+play(second, 1);
+equal([saved['bridgeHcp.bestStreak'], best(second)], ['5', 5], 'A shorter streak in a second tab leaves the saved best alone, and that tab shows it');
+play(second, 5);
+equal([saved['bridgeHcp.bestStreak'], best(second)], ['6', 6], 'A longer streak in the second tab raises it');
+first.page.storage({ key: 'bridgeHcp.bestStreak' });
+equal(best(first), 6, 'The first tab shows the new best once the browser reports the save');
+
+const blocked = openTab(null);
+equal([$('hand').children.length, $('result').textContent], [4, ''], 'With storage blocked, a hand is dealt and nothing is said about it');
+play(blocked, 3);
+play(blocked, 1, 1);
+play(blocked, 1);
+equal(statsNow(), [1, 3, '80%', 5], 'With storage blocked, hands are checked and the best lasts for the visit');
+
+const full = openTab(Object.freeze({ 'bridgeHcp.bestStreak': '2' })); // saving to a frozen store throws, as it does when storage is full
+play(full, 3);
+equal(best(full), 3, 'With storage full, the best still goes up for the visit');
 
 console.log(JSON.stringify({ checks, failures: 0, builtHands: built.length, randomDeals: DEALS, meanHcp: Number(mean.toFixed(3)) }, null, 2));
