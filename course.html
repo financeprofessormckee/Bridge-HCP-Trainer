@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>From points to bids · Bridge practice</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="course.css" />
+</head>
+<body>
+  <main class="course">
+    <header>
+      <a href="index.html">← Quick drill</a>
+      <h1>From points to bids</h1>
+    </header>
+    <noscript>Enable JavaScript to play the practice hands.</noscript>
+    <nav id="lessons" aria-label="Lessons"></nav>
+    <section aria-labelledby="topic">
+      <div class="heading">
+        <h2 id="topic" tabindex="-1"></h2>
+        <span id="progress"></span>
+      </div>
+      <p id="tip"></p>
+      <div class="deal">
+        <div class="hand" id="hand" role="list" aria-label="Your hand"></div>
+        <div class="decision">
+          <h3 id="question"></h3>
+          <div id="choices" role="group" aria-labelledby="question"></div>
+          <div id="feedback" hidden>
+            <h3 id="result" tabindex="-1" aria-describedby="why"></h3>
+            <p id="why"></p>
+            <button id="next" type="button"></button>
+            <button id="continue" type="button" hidden>Next lesson</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <p>Choose an answer to see the reasoning. This page remembers your place in each lesson while you play. Reload to start over.</p>
+      <p>These exercises use a beginner selection of the
+        <a href="https://web2.acbl.org/documentLibrary/play/sayc_book.pdf" rel="noreferrer">ACBL Standard American Yellow Card system (PDF)</a>.
+        For the opening guideline, see
+        <a href="https://cdn.acbl.org/assets/documents/teachers/Teacher-Manuals/Commonly-Used-Conventions-Lesson-3.pdf#page=8" rel="noreferrer">ACBL lesson 3, page 114 (PDF)</a>.
+        The exercises work offline. The references open online.</p>
+    </footer>
+  </main>
+  <script src="course.js"></script>
+</body>
+</html>

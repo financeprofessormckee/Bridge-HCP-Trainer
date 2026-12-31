@@ -28,8 +28,25 @@ You are only asked for the HCP count.
 - The strip at the bottom tracks your current streak, best streak (saved in your
   browser), accuracy, and hands played.
 
-No accounts, no sign-in, nothing leaves your browser. Just three static files —
+No accounts, no sign-in, nothing leaves your browser. The drill and course use
 plain HTML, CSS, and JavaScript, no build step.
+
+## Guided course
+
+Open **Try the guided course** below the drill or open `course.html` directly.
+The five lessons cover high cards, short suits, the Rule of 20, one-level
+openings and simple replies. Pick any lesson. Click an answer or use Tab
+and Enter for an explanation. Each lesson has its own score. Repeat a
+lesson to start it fresh. Reloading the page clears course progress. The
+drill’s streak and timed round stay separate.
+
+The bidding examples use a beginner subset of the
+[ACBL Standard American Yellow Card system](https://web2.acbl.org/documentLibrary/play/sayc_book.pdf).
+We show a five-card major before considering 1NT in these hands. SAYC
+also allows 1NT with a balanced five-card major. The quick drill uses its
+own 12 HCP shortcut alongside the
+[Rule of 20](https://cdn.acbl.org/assets/documents/teachers/Teacher-Manuals/Commonly-Used-Conventions-Lesson-3.pdf#page=8).
+Both links are optional references. The course runs without a connection.
 
 ## Run it locally
 
@@ -44,6 +61,7 @@ python -m http.server 8000
 
 ```
 node tests/model-tests.cjs
+node tests/course-tests.cjs
 ```
 
 Checks dealing (13 distinct cards from one deck), HCP counts and breakdowns for hands
